@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz App</title>
+
+
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #74ebd5 0%, #ACB6E5 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .quiz,
+        .start-screen {
+            background: #ffffffee;
+            padding: 40px 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            width: 420px;
+            text-align: center;
+        }
+
+        h1,
+        h2 {
+            margin: 0 0 20px;
+            color: #333;
+        }
+
+        .options button {
+            display: block;
+            margin: 10px auto;
+            padding: 12px 20px;
+            width: 100%;
+            max-width: 300px;
+            background: #3498db;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .options button:hover:enabled {
+            background: #2980b9;
+        }
+
+        .options button:disabled {
+            opacity: 0.8;
+            cursor: not-allowed;
+        }
+
+        #next-btn,
+        #start-btn {
+            padding: 12px 24px;
+            background: #2ecc71;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        #next-btn:hover,
+        #start-btn:hover {
+            background: #27ae60;
+        }
+
+        #result {
+            margin-top: 20px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .hide {
+            display: none;
+        }
+    </style>
+
+
+
+</head>
+
+<body>
+
+    <div class="start-screen">
+        <h1>Welcome to the Quiz!</h1>
+        <button id="start-btn">Start Game</button>
+    </div>
+
+    <div class="quiz hide">
+        <h2 id="question">question text</h2>
+        <div class="options" id="options">
+
+        </div>
+        <button id="next-btn">Next</button>
+        <div id="result" class="hide"></div>
+    </div>
+
+
+
+    <script>
+        const question = [
+            {
+                question: "what does HTML stands for?",
+                Options: ["Hyper Text Markup Language", "Home Tool Markup Language", "Hyperlinks and Text Markup Language", "Hyperlinking Text Marking Language"],
+                answer: "Hyper Text Markup Language"
+            },
+            {
+                question: " Which method is used to convert a JSON string into a JavaScript object?",
+                Options: ["JSON.stringify()", "JSON.parse()", "JSON.convert()", "JSON.toObject()"],
+                answer: "JSON.parse()"
+            },
+            {
+                question: "In React, which hook is used to manage state in a functional component?",
+                Options: ["useEffect", "useState", "useContext", "useReducer"],
+                answer: "useState"
+
+            },
+            {
+                question: "What is the default port number for a React app created using Create React App?",
+                Options: ["8080", "5000", "3000", "4200"],
+                answer: "3000"
+            }
+        ];
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        const questionEl = document.getElementById('question');
+        const OptionsEl = document.getElementById('options');
+        const nextBtn = document.getElementById('next-btn');
+        const result = document.getElementById('result');
+
+        // elements for start screen handling
+        const startBtn = document.getElementById('start-btn');
+        const quizContainer = document.querySelector('.quiz');
+        const startScreen = document.querySelector('.start-screen');
+
+        function showQuestion() {
+            OptionsEl.innerHTML = '';
+            result.classList.add('hide');
+
+            const currentQuestion = question[currentQuestionIndex];
+            questionEl.textContent = currentQuestion.question;
+
+            currentQuestion.Options.forEach(Option => {
+                const btn = document.createElement('button');
+                btn.classList.add('option-btn');
+                btn.textContent = Option;
+                btn.addEventListener('click', () => selectAnswer(btn, currentQuestion.answer));
+                OptionsEl.appendChild(btn);
+
+            });
+        }
+        function selectAnswer(selectedBtn, correctAnswer) {
+            const allButton = document.querySelectorAll('.option-btn');
+            allButton.forEach(btn => btn.disabled = true);
+
+            if (selectedBtn.textContent === correctAnswer) {
+                selectedBtn.style.backgroundColor = "green";
+                score++;
+            } else {
+                selectedBtn.style.backgroundColor = "red";
+                allButton.forEach(btn => {
+                    if (btn.textContent === correctAnswer) {
+                        btn.style.backgroundColor = "green";
+                    }
+                });
+            }
+        }
+        nextBtn.addEventListener('click', () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < question.length) {
+                showQuestion();
+            } else {
+                showResult();
+            }
+        });
+
+        function showResult() {
+            questionEl.textContent = "Quiz Completed!";
+            OptionsEl.innerHTML = '';
+            nextBtn.style.display = 'none';
+            result.classList.remove('hide');
+            result.textContent = `You scored ${score} out of ${question.length}!`;
+        }
+
+        // start button listener
+        startBtn.addEventListener('click', () => {
+            startScreen.classList.add('hide');
+            quizContainer.classList.remove('hide');
+            showQuestion();
+        });
+
+        // do not show any question until user starts the game
+        // showQuestion();
+
+
+    </script>
+
+</body>
+
+</html>
